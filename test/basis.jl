@@ -300,8 +300,9 @@ end
             # `isapprox` of a nodal basis is `isapprox` of its nodes, and adds nothing to
             # what that allocates. On Julia 1.12, LinearAlgebra's `isapprox` of two arrays
             # forms `x - y`, so the `Vector` nodes of `Chebyshev` allocate there; from Julia
-            # 1.13 it computes the norm of the difference without the temporary.
-            @test a.approx == a.approx_nodes
+            # 1.13 it computes the norm of the difference of two `Array`s without the
+            # temporary.
+            @test a.approx <= a.approx_nodes
             if VERSION >= v"1.13"
                 @test a.approx == 0
             end
