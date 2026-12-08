@@ -30,6 +30,20 @@ fixed; the fix goes in `CHANGELOG.md`.
 - kind: upstream
 - found: PR #32
 
+### K5 · `isapprox` of a `Chebyshev` basis allocates on Julia 1.12
+
+- location: `src/basis.jl:177`
+- evidence: on Julia 1.12, LinearAlgebra's `isapprox(x::AbstractArray, y::AbstractArray)` forms
+  `norm(x - y)`, and `Chebyshev` keeps its nodes in a `Vector`. In a cold Julia 1.12.7 process,
+  `@allocated isapprox(b, b)` gives 96 bytes for `ChebyshevT(4)` and `ChebyshevU(4)`, the same
+  as `isapprox` of a `Vector{Float64}` of length 4 with itself. Julia 1.13.4 gives 0 for each,
+  because its LinearAlgebra computes the norm of the difference without the temporary. The
+  `Lagrange` bases keep their nodes in an `SVector` and allocate nothing on either version.
+  `test/basis.jl` asserts zero allocations from Julia 1.13 on, and on Julia 1.12 that `isapprox`
+  of a basis allocates no more than `isapprox` of its nodes.
+- kind: upstream
+- found: 2026-12-08
+
 ## Tests
 
 ### K2 · `quality/jet.jl` does not see an unstable return value in an entry point's own frame

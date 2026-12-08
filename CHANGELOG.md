@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases 
 not covered here; see the git history for those.
 
 
+## [Unreleased]
+
+### Fixed
+
+- **The `Julia min` CI job passes again.** `test/basis.jl` asserted that `isapprox` of every basis allocates nothing, which holds only from Julia 1.13: on Julia 1.12, LinearAlgebra's `isapprox` of two arrays allocates `x - y`, so `isapprox` of a `Chebyshev` basis, whose nodes are a `Vector`, allocates 96 bytes there. The test now asserts the exact comparisons `hash`, `==` and `isequal` allocation-free on every version, `isapprox` of a basis allocation-free from Julia 1.13 on, and on every version that it allocates no more than `isapprox` of the basis's own nodes. No source changes; K5 in `KNOWN_ISSUES.md` records the Julia 1.12 allocation.
+
+
 ## [0.4.4] — 2026-11-14
 
 ### Changed

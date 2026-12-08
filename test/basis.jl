@@ -8,7 +8,8 @@ import GeometricBase
 
 """
 The allocations of the scalar surface of a basis: one evaluation, one derivative evaluation,
-one application of `Derivative`, the counting accessors together and the comparisons together.
+one application of `Derivative`, the counting accessors together, the exact comparisons
+together, `isapprox`, and `isapprox` on the nodes alone, which is 0 for a modal basis.
 
 Measured inside a function so that the basis arrives with a concrete type. A closure over a
 loop variable drawn from a heterogeneous tuple captures it as `Any`, and the dynamic call
@@ -22,14 +23,18 @@ function scalar_allocations(b)
     evaluate_derivative() = (d * b)[0.3, j]
     differentiate() = Derivative(axes(b, 1)) * b
     counts() = nbasis(b) + order(b) + degree(b) + length(eachindex(b))
-    compare() = hash(b) + UInt(b == b) + UInt(isequal(b, b)) + UInt(isapprox(b, b))
+    compare() = hash(b) + UInt(b == b) + UInt(isequal(b, b))
+    approx() = isapprox(b, b)
+    approx_nodes() = b isa NodalBasis ? isapprox(nodes(b), nodes(b)) : true
 
     # warm up: the first call in a process measures compilation
-    evaluate(), evaluate_derivative(), differentiate(), counts(), compare()
+    evaluate(), evaluate_derivative(), differentiate(), counts(), compare(), approx(),
+    approx_nodes()
 
     (evaluate = @allocated(evaluate()), derivative = @allocated(evaluate_derivative()),
         differentiate = @allocated(differentiate()), counts = @allocated(counts()),
-        compare = @allocated(compare()))
+        compare = @allocated(compare()), approx = @allocated(approx()),
+        approx_nodes = @allocated(approx_nodes()))
 end
 
 @testset "$(rpad("Accessor bindings",80))" begin
@@ -291,6 +296,15 @@ end
             @test a.differentiate == 0
             @test a.counts == 0
             @test a.compare == 0
+
+            # `isapprox` of a nodal basis is `isapprox` of its nodes, and adds nothing to
+            # what that allocates. On Julia 1.12, LinearAlgebra's `isapprox` of two arrays
+            # forms `x - y`, so the `Vector` nodes of `Chebyshev` allocate there; from Julia
+            # 1.13 it computes the norm of the difference without the temporary.
+            @test a.approx == a.approx_nodes
+            if VERSION >= v"1.13"
+                @test a.approx == 0
+            end
         end
     end
 end
