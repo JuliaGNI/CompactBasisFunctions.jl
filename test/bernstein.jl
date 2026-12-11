@@ -103,8 +103,8 @@ import ContinuumArrays: apply, MulQuasiMatrix
 
     setprecision(BigFloat, 256) do
         for p in 0:12, j in -1:(p + 1), x in (-0.7, 0.0, 1//3, 0.5, 1.0, 1.7)
-            @test CompactBasisFunctions._bernstein(j, p, float(x))≈
-            Float64(_bernstein_ref(j, p, BigFloat(x))) rtol=1e-13 atol=1e-14
+            @test CompactBasisFunctions._bernstein(j, p, float(x)) ≈
+                  Float64(_bernstein_ref(j, p, BigFloat(x))) rtol=1e-13 atol=1e-14
         end
     end
 
