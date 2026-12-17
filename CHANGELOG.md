@@ -9,6 +9,10 @@ not covered here; see the git history for those.
 
 ## [Unreleased]
 
+### Changed
+
+- **`nbasis` extends the generic function of GeometricBase**, as `basis`, `degree`, `nnodes`, `nodes` and `order` already do, and is no longer a function of this package. `CompactBasisFunctions.nbasis === GeometricBase.nbasis`, and the methods and the export are unchanged. A package that loads CompactBasisFunctions together with another package that extends GeometricBase's `nbasis`, such as SimpleSplines from its next release, gets one `nbasis` instead of two exported functions that clash. The GeometricBase floor rises to 0.15.7, the first release with `nbasis`.
+
 ### Fixed
 
 - **The `Julia min` CI job passes again.** `test/basis.jl` asserted that `isapprox` of every basis allocates nothing, which holds only from Julia 1.13: on Julia 1.12, LinearAlgebra's `isapprox` of two arrays forms `x - y`, so `isapprox` of a `Chebyshev` basis, whose nodes are a `Vector`, allocates 96 bytes there. The test now asserts the exact comparisons `hash`, `==` and `isequal` allocation-free on every version, `isapprox` of a basis allocation-free from Julia 1.13 on, and on every version that it allocates no more than `isapprox` of the basis's own nodes. No source changes; K5 in `KNOWN_ISSUES.md` records the Julia 1.12 allocation.
