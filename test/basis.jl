@@ -42,7 +42,7 @@ end
     # the accessors must be methods on the shared generics, not functions of our own, or
     # loading CompactBasisFunctions together with another package of the ecosystem makes the
     # exported names resolve to nothing. Everything else in this file passes just as well
-    # with six functions of our own, which is how the collision survived for so long.
+    # with six functions of our own, so only these identities catch a collision.
 
     @test CompactBasisFunctions.basis === GeometricBase.basis
     @test CompactBasisFunctions.degree === GeometricBase.degree
