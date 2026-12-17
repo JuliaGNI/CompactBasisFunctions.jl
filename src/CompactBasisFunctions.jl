@@ -15,8 +15,8 @@ import QuadratureRules: chebyshev_nodes, gauss_legendre_nodes, lobatto_legendre_
 
 # extended in basis.jl rather than defined there, so that the packages of the ecosystem
 # share one generic function per accessor instead of one per package. `grid` belongs to
-# ContinuumArrays for the same reason; `nbasis` has no counterpart anywhere and is ours.
-import GeometricBase: basis, degree, nnodes, nodes, order
+# ContinuumArrays for the same reason.
+import GeometricBase: basis, degree, nbasis, nnodes, nodes, order
 
 export Derivative, ℵ₁
 

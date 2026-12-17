@@ -27,9 +27,9 @@ ModalBasis
 The accessors below are defined once, on the supertypes above, and the per-family pages
 document what each one returns.
 
-`basis`, `degree`, `nodes`, `nnodes` and `order` are imported from `GeometricBase`, and `grid`
-from `ContinuumArrays`, so that the packages of the ecosystem extend one generic function per
-accessor rather than defining one each. `nbasis` is this package's own.
+`basis`, `degree`, `nbasis`, `nodes`, `nnodes` and `order` are imported from `GeometricBase`,
+and `grid` from `ContinuumArrays`, so that the packages of the ecosystem extend one generic
+function per accessor rather than defining one each.
 
 ```@docs
 basis
