@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases 
 not covered here; see the git history for those.
 
 
+## [Unreleased]
+
+### Added
+
+- **ExplicitImports.jl quality checks.** `test/quality/explicit_imports.jl` runs `test_explicit_imports(CompactBasisFunctions; ...)` in the `core` group, checking stale explicit imports, owner provenance and public-symbol usage, with documented `ignore` lists for the non-public `ContinuumArrays`, `ArrayLayouts` and `QuasiArrays` symbols required by `@simplify` and `QMul2`. `ExplicitImports = "1.15"` joins `test/Project.toml`.
+
+
 ## [0.4.5] — 2026-12-17
 
 ### Changed
