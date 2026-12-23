@@ -308,9 +308,9 @@ end
 end
 
 @testset "min_allocated" begin
-    mutable struct _AllocProbe
+    mutable struct _AllocProbe{S <: Tuple{Vararg{Int}}}
         calls::Int
-        spike_calls::Tuple{Vararg{Int}}
+        spike_calls::S
     end
     function (p::_AllocProbe)(sink; extra::Bool = false)
         p.calls += 1
