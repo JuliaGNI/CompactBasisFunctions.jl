@@ -6,6 +6,8 @@ import ContinuumArrays
 import ContinuumArrays: grid
 import GeometricBase
 
+include("helpers/allocations.jl")
+
 """
 The allocations of the scalar surface of a basis: one evaluation, one derivative evaluation,
 one application of `Derivative`, the counting accessors together, the exact comparisons
@@ -27,14 +29,10 @@ function scalar_allocations(b)
     approx() = isapprox(b, b)
     approx_nodes() = b isa NodalBasis ? isapprox(nodes(b), nodes(b)) : true
 
-    # warm up: the first call in a process measures compilation
-    evaluate(), evaluate_derivative(), differentiate(), counts(), compare(), approx(),
-    approx_nodes()
-
-    (evaluate = @allocated(evaluate()), derivative = @allocated(evaluate_derivative()),
-        differentiate = @allocated(differentiate()), counts = @allocated(counts()),
-        compare = @allocated(compare()), approx = @allocated(approx()),
-        approx_nodes = @allocated(approx_nodes()))
+    (evaluate = min_allocated(evaluate), derivative = min_allocated(evaluate_derivative),
+        differentiate = min_allocated(differentiate), counts = min_allocated(counts),
+        compare = min_allocated(compare), approx = min_allocated(approx),
+        approx_nodes = min_allocated(approx_nodes))
 end
 
 @testset "$(rpad("Accessor bindings",80))" begin
@@ -286,6 +284,7 @@ end
     # `--check-bounds=yes`, as `Pkg.test()` does up to Julia 1.12, inflates allocation
     # counts and would make any figure here meaningless.
     if Base.JLOptions().check_bounds == 0
+        @test min_allocated(collect, 1:16) > 0
         for b in bases
             a = scalar_allocations(b)
 
@@ -306,4 +305,41 @@ end
             end
         end
     end
+end
+
+@testset "min_allocated" begin
+    mutable struct _AllocProbe{S <: Tuple{Vararg{Int}}}
+        calls::Int
+        spike_calls::S
+    end
+    function (p::_AllocProbe)(sink; extra::Bool = false)
+        p.calls += 1
+        if p.calls in p.spike_calls || extra
+            sink[] = Vector{Float64}(undef, 16)
+        end
+        return nothing
+    end
+
+    sink = Ref(Float64[])
+    @test min_allocated(collect, 1:16) > 0
+    @test min_allocated(3, collect, 1:16) > 0
+
+    rejected = _AllocProbe(0, (1,))
+    @test_throws r"^ArgumentError: min_allocated requires n >= 1" min_allocated(
+        0, rejected, sink)
+    @test_throws r"^ArgumentError: min_allocated requires n >= 1" min_allocated(
+        -1, rejected, sink)
+    @test rejected.calls == 0
+
+    warmup = _AllocProbe(0, (1,))
+    @test min_allocated(1, warmup, sink) == 0
+    @test warmup.calls == 2
+
+    spiked = _AllocProbe(0, (1, 2, 6))
+    @test min_allocated(spiked, sink) == 0
+    @test spiked.calls == 6
+
+    kwprobe = _AllocProbe(0, ())
+    @test min_allocated(3, kwprobe, sink; extra = true) > 0
+    @test kwprobe.calls == 4
 end
