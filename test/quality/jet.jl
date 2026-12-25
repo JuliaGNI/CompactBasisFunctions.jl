@@ -1,8 +1,8 @@
 # JET.jl optimisation analysis of the hot path. See https://github.com/aviatesk/JET.jl.
 #
-# The entry points are the functions that `test/basis.jl` asserts with `@allocated`, at the
-# concrete argument types that test passes: the six bases of `Float64`, a `Float64` point and
-# an `Int` index.
+# The entry points are the functions that `test/basis.jl` asserts allocation-free, checked on
+# the six `Float64` bases at `Float64` and `BigFloat` points, the six `BigFloat` bases at a
+# `BigFloat` point (each with an `Int` index), and mixed-type `isapprox`.
 
 using CompactBasisFunctions
 using JET
