@@ -1,8 +1,8 @@
 # JET.jl optimisation analysis of the hot path. See https://github.com/aviatesk/JET.jl.
 #
 # The entry points are the functions that `test/basis.jl` asserts allocation-free, checked on
-# the six `Float64` bases at `Float64` and `BigFloat` points, the six `BigFloat` bases at a
-# `BigFloat` point (each with an `Int` index), and mixed-type `isapprox`.
+# the `Float64` and `BigFloat` bases at `Float64` and `BigFloat` points (each with an `Int`
+# index), and mixed-type `isapprox`.
 
 using CompactBasisFunctions
 using JET
@@ -21,11 +21,11 @@ const BIGFLOAT_BASES = (
     "Legendre{BigFloat}" => Legendre(BigFloat, 4),
     "ChebyshevT{BigFloat}" => ChebyshevT(BigFloat, 4),
     "ChebyshevU{BigFloat}" => ChebyshevU(BigFloat, 4),
-    "LagrangeGauß{BigFloat}" => Lagrange(BigFloat.(nodes(LagrangeGauß(4)))),
-    "LagrangeLobatto{BigFloat}" => Lagrange(BigFloat.(nodes(LagrangeLobatto(4)))))
+    "Lagrange{BigFloat}" => Lagrange(BigFloat.(nodes(LagrangeGauß(4)))))
 
 if JET_WORKS
-    @testset "$(rpad("JET report_opt $name", 80))" for (name, b) in BASES
+    @testset "$(rpad("JET report_opt $name", 80))" for (name, b) in (
+        BASES..., BIGFLOAT_BASES...)
         B = typeof(b)
         D = typeof(Derivative(axes(b, 1)))
         DB = typeof(Derivative(axes(b, 1)) * b)
@@ -37,26 +37,6 @@ if JET_WORKS
         @test isempty(JET.get_reports(JET.report_opt(getindex, (DB, BigFloat, Int); target_modules = m)))
         # the `@simplify` method is one call to `ArrayLayouts.Mul`, so a runtime dispatch it
         # causes is reported in that constructor's frame, which only `AnyFrameModule` keeps
-        @test isempty(JET.get_reports(JET.report_opt(
-            *, (D, B); target_modules = (JET.AnyFrameModule(CompactBasisFunctions),))))
-        @test isempty(JET.get_reports(JET.report_opt(nbasis, (B,); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(order, (B,); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(degree, (B,); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(eachindex, (B,); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(hash, (B, UInt); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(==, (B, B); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(isequal, (B, B); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(isapprox, (B, B); target_modules = m)))
-    end
-
-    @testset "$(rpad("JET report_opt $name", 80))" for (name, b) in BIGFLOAT_BASES
-        B = typeof(b)
-        D = typeof(Derivative(axes(b, 1)))
-        DB = typeof(Derivative(axes(b, 1)) * b)
-        m = (CompactBasisFunctions,)
-
-        @test isempty(JET.get_reports(JET.report_opt(getindex, (B, BigFloat, Int); target_modules = m)))
-        @test isempty(JET.get_reports(JET.report_opt(getindex, (DB, BigFloat, Int); target_modules = m)))
         @test isempty(JET.get_reports(JET.report_opt(
             *, (D, B); target_modules = (JET.AnyFrameModule(CompactBasisFunctions),))))
         @test isempty(JET.get_reports(JET.report_opt(nbasis, (B,); target_modules = m)))
