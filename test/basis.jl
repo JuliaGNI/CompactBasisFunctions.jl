@@ -108,9 +108,10 @@ end
 
     # the three counts are one number under three names, for every basis
     for b in bases
-        @test nbasis(b) == length(basis(b)) == length(eachindex(b)) == 4
-        @test order(b) == nbasis(b)
-        @test degree(b) == nbasis(b) - 1
+        @test @inferred(nbasis(b)) == length(basis(b)) == length(@inferred(eachindex(b))) ==
+              4
+        @test @inferred(order(b)) == nbasis(b)
+        @test @inferred(degree(b)) == nbasis(b) - 1
         @test eltype(b) == Float64
     end
 
