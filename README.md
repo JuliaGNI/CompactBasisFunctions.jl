@@ -22,7 +22,7 @@ CompactBasisFunctions.jl requires Julia 1.12 or newer.
 
 ## Basis Families
 
-All four families span the polynomials of degree at most $p = n - 1$ on $[0, 1]$ and extrapolate outside $[0, 1]$. Evaluation promotes to `promote_type(eltype(b), typeof(x))`, preserving `Float32`, `Float64`, `BigFloat`, and other numeric types.
+All four families span the polynomials of degree at most $p = n - 1$ on $[0, 1]$ and extrapolate outside $[0, 1]$. Evaluation uses `promote_type(eltype(b), typeof(x))` as the starting arithmetic type, preserving floating-point types such as `Float32`, `Float64`, and `BigFloat` (integer and rational inputs can promote to floating point under `/` or `sqrt`).
 
 | Family | Constructors | Supertype | Indexing | Key properties |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ db = d * b                            # equivalent to b'
 db[0.5, 1], db[1.0, 2]                # (3.4641016151377544, 13.416407864998739)
 ```
 
-For a nodal basis such as `LagrangeLobatto`, interpolation requires no linear solve because the expansion coefficients are the function values at `nodes(l)`:
+For a cardinal `Lagrange` basis such as `LagrangeLobatto`, interpolation requires no linear solve because the expansion coefficients are the function values at `nodes(l)`:
 
 ```julia
 l = LagrangeLobatto(3)
